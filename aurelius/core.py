@@ -154,7 +154,7 @@ def lint(root: Path):
     else:
         name=values.get('name',''); desc=values.get('description','')
         if len(name)>64 or not NAME.fullmatch(name): add('name-invalid','error','SKILL.md','Use 1–64 lowercase letters, digits and single internal hyphens.')
-        if name != Path(root).name: add('name-directory','error','SKILL.md','Skill name must match directory name.')
+        if name != Path(root).resolve().name: add('name-directory','error','SKILL.md','Skill name must match directory name.')
         if not desc.strip() or len(desc)>1024: add('description-invalid','error','SKILL.md','Description must be a non-empty string of at most 1024 characters.')
         if 'compatibility' in values and not 1<=len(values['compatibility'])<=500: add('compatibility-invalid','error','SKILL.md','Compatibility must have 1–500 characters when provided.')
         if not body.strip(): add('empty-body','warning','SKILL.md','No instructions in the Markdown body.')
