@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aurelius-agent-toolkit"
+version = "0.1.0"
+description = "Offline review gates and paired evaluation for agent skills"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+keywords = ["agent-skills", "evaluation", "lint", "reproducibility", "offline"]
+classifiers = ["Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Operating System :: OS Independent", "Topic :: Software Development :: Quality Assurance"]
+
+[project.scripts]
+aurelius = "aurelius.__main__:main"
+
+[tool.setuptools]
+packages = ["aurelius"]
