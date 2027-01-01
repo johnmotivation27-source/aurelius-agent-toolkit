@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix `lint .` reporting a false skill-name mismatch when run inside a skill directory.
+- Preserve score-report precision for changes near the comparison tolerance.
+- Add regression tests for current-directory linting and small positive/negative score changes.
+
 ## 0.1.0 (initial alpha)
 
 - Offline linting and conservative risk checks.
