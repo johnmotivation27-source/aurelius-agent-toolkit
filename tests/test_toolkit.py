@@ -20,6 +20,13 @@ class SkillTests(unittest.TestCase):
     def tearDown(self): self.temp.cleanup()
     def codes(self): return {f['code'] for f in lint(self.root)['findings']}
     def test_good(self): self.assertTrue(lint(self.root)['ok'])
+    def test_lint_current_directory_uses_actual_directory_name(self):
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root)
+            self.assertTrue(lint(Path("."))["ok"])
+        finally:
+            os.chdir(previous)
     def test_missing_frontmatter(self):
         self.file.write_text('Instructions only'); self.assertIn('frontmatter', self.codes())
     def test_duplicate_key(self):
@@ -64,6 +71,16 @@ class EvaluateTests(unittest.TestCase):
         self.baseline={'schema_version':1,'suite_id':suite_id(self.suite),'skill_sha256':'a'*64,'scores':{str(i):.5 for i in range(5)}}
         self.candidate={**self.baseline,'skill_sha256':'b'*64,'scores':{str(i):.8 for i in range(5)}}
     def test_improved(self): self.assertEqual(compare(self.suite,self.baseline,self.candidate)['verdict'],'improved')
+    def test_small_improvement_report_is_not_zero(self):
+        self.candidate["scores"] = {key: value + 2e-9 for key, value in self.baseline["scores"].items()}
+        report = compare(self.suite, self.baseline, self.candidate)
+        self.assertEqual(report["verdict"], "improved")
+        self.assertGreater(report["delta"], 0)
+    def test_small_regression_report_is_not_zero(self):
+        self.candidate["scores"] = {key: value - 2e-9 for key, value in self.baseline["scores"].items()}
+        report = compare(self.suite, self.baseline, self.candidate)
+        self.assertEqual(report["verdict"], "regressed")
+        self.assertLess(report["delta"], 0)
     def test_required_regression(self):
         self.candidate['scores']['0']=.4; self.assertEqual(compare(self.suite,self.baseline,self.candidate)['verdict'],'regressed')
     def test_tied(self):
