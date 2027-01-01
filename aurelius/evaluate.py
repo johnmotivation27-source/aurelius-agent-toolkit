@@ -5,6 +5,8 @@ from .core import InputError, HASH, digest
 
 CASE_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\Z')
 EPS=1e-9
+# Keep report precision finer than the comparison tolerance.
+REPORT_PRECISION=12
 
 
 def numeric(x, lo, hi):
@@ -40,4 +42,4 @@ def compare(suite,baseline,candidate):
     # A critical failure beats even an apparent aggregate improvement; small
     # samples cannot establish improvement. This is a gate, not statistics.
     verdict=('regressed' if critical else 'insufficient' if len(cases)<5 else 'improved' if pb-pa>EPS else 'regressed' if pb-pa < -EPS else 'unchanged')
-    return {'schema_version':1,'suite_id':sid,'baseline':baseline['skill_sha256'],'candidate':candidate['skill_sha256'],'cases':len(cases),'baseline_mean':round(pa,8),'candidate_mean':round(pb,8),'delta':round(pb-pa,8),'wins':sum(v>EPS for v in deltas.values()),'losses':sum(v < -EPS for v in deltas.values()),'ties':sum(abs(v)<=EPS for v in deltas.values()),'critical_regressions':critical,'verdict':verdict,'note':'Descriptive paired scores only; not a confidence interval or proof of generalization.'}
+    return {'schema_version':1,'suite_id':sid,'baseline':baseline['skill_sha256'],'candidate':candidate['skill_sha256'],'cases':len(cases),'baseline_mean':round(pa,REPORT_PRECISION),'candidate_mean':round(pb,REPORT_PRECISION),'delta':round(pb-pa,REPORT_PRECISION),'wins':sum(v>EPS for v in deltas.values()),'losses':sum(v < -EPS for v in deltas.values()),'ties':sum(abs(v)<=EPS for v in deltas.values()),'critical_regressions':critical,'verdict':verdict,'note':'Descriptive paired scores only; not a confidence interval or proof of generalization.'}
