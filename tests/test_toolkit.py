@@ -54,6 +54,24 @@ class SkillTests(unittest.TestCase):
         (self.root/'binary.bin').write_bytes(b'\xff'); self.assertIn('unscanned-file',self.codes())
     def test_dot_env_refused(self):
         (self.root/'.env').write_text('NO'); self.assertRaises(InputError,snapshot,self.root)
+    def test_credential_like_directory_refused(self):
+        for name in ('.env.local', 'credentials.json', 'private.key'):
+            with self.subTest(name=name):
+                directory=self.root/name
+                directory.mkdir()
+                try:
+                    (directory/'data.txt').write_text('FAKE SYNTHETIC CONTENT')
+                    with self.assertRaises(InputError):
+                        snapshot(self.root)
+                finally:
+                    (directory/'data.txt').unlink()
+                    directory.rmdir()
+    def test_manifest_credential_path_refused(self):
+        a=snapshot(self.root); b=json.loads(json.dumps(a))
+        b['files'].append({'path':'.env.local/data.txt','size':1,'sha256':'a'*64})
+        b['files'].sort(key=lambda entry:entry['path'])
+        b['manifest_id']=manifest_id(b['files'])
+        self.assertRaises(InputError,diff,a,b)
     def test_oversized_refused(self):
         (self.root/'large').write_bytes(b'x'*(1024*1024+1)); self.assertRaises(InputError,snapshot,self.root)
     def test_manifest_stable_and_diff(self):
