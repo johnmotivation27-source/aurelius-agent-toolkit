@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Avoid quadratic rescans of long lines during remote-shell risk detection without changing single-line warning semantics.
+
 - Reject imported manifests containing impossible file/directory conflicts or paths excluded by snapshot.
 
 - Reject credential-like directory names before descending into them, and reject matching path components in imported manifests.
