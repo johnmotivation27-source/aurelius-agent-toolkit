@@ -45,6 +45,11 @@ def safe_rel(value):
     return not p.is_absolute() and all(x not in ('', '.', '..') for x in value.split('/')) and p.as_posix() == value
 
 
+def credential_like_name(name: str) -> bool:
+    lower = name.lower()
+    return lower in BLOCKED_NAMES or lower.startswith('.env.') or lower.endswith(('.pem', '.key', '.p12', '.pfx'))
+
+
 def regular_bytes(path: Path, limit: int = MAX_FILE) -> bytes:
     """Reject non-regular files, links and over-limit reads. No executable imports."""
     try:
@@ -78,15 +83,14 @@ def collect(root: Path):
             if entries > MAX_ENTRIES: raise InputError('Directory entry limit exceeded.')
             p = base / name
             if p.is_symlink(): raise InputError('Links inside skill directories are not supported.')
+            if credential_like_name(name):
+                raise InputError('Credential-like file or directory name refused; remove it from the skill folder.')
         dirs[:] = sorted(d for d in dirs if d != '.git' and d != '__pycache__')
         for name in sorted(names):
             if name in {'.git'} or name.endswith(('.pyc', '.pyo')): continue
             p = base / name
             rel = p.relative_to(root).as_posix()
             if not safe_rel(rel): raise InputError('Unsupported relative file path.')
-            lower = name.lower()
-            if lower in BLOCKED_NAMES or lower.startswith('.env.') or lower.endswith(('.pem', '.key', '.p12', '.pfx')):
-                raise InputError('Credential-like filename refused; remove it from the skill folder.')
             if len(result) >= MAX_FILES: raise InputError('File count limit exceeded.')
             data = regular_bytes(p)
             total += len(data)
@@ -189,6 +193,8 @@ def validate_manifest(m):
     for f in m['files']:
         if not isinstance(f,dict) or set(f)!={'path','size','sha256'} or not safe_rel(f['path']) or type(f['size']) is not int or not 0<=f['size']<=MAX_FILE or not isinstance(f['sha256'],str) or not HASH.fullmatch(f['sha256']):
             raise InputError('Invalid manifest entry.')
+        if any(credential_like_name(part) for part in f['path'].split('/')):
+            raise InputError('Credential-like manifest path refused.')
         paths.append(f['path']); total+=f['size']
     if paths!=sorted(set(paths)) or 'SKILL.md' not in paths or total>MAX_TOTAL or manifest_id(m['files'])!=m['manifest_id']:
         raise InputError('Invalid manifest paths, limits or digest.')
