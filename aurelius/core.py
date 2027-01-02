@@ -21,7 +21,7 @@ KEY = re.compile(r'([A-Za-z][A-Za-z0-9_-]*):(?:\s*(.*))\Z')
 PATTERNS = (
     ('secret-like', 'error', re.compile(r'''(?i)\b(?:api[_ -]?key|access[_ -]?token|password|secret|bearer[_ -]?token)\s*[:=]\s*["']([A-Za-z0-9_./+\-=]{12,})["']'''), 'A quoted credential-like literal needs review.'),
     ('private-key', 'error', re.compile(r'-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----'), 'Private key marker; remove secret material before sharing.'),
-    ('remote-shell', 'warning', re.compile(r'(?i)\b(?:curl|wget)\b[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b'), 'Downloading directly into a shell can execute unreviewed content.'),
+    ('remote-shell', 'warning', re.compile(r'(?i)(?:^|\|)(?=[^\n|]*\|\s*(?:sudo\s+)?(?:ba|z|da)?sh\b)[^\n|]*?\b(?:curl|wget)\b'), 'Downloading directly into a shell can execute unreviewed content.'),
     ('destructive-shell', 'warning', re.compile(r'(?i)\brm\s+-(?:r[fF]|f[rR]|rfR|frR)\b'), 'Recursive forced deletion needs explicit scope and review.'),
     ('dynamic-execution', 'warning', re.compile(r'\b(?:eval|exec)\s*\('), 'Dynamic code execution requires review.'),
     ('permission-bypass', 'warning', re.compile(r'(?i)\b(?:dangerously-skip-permissions|danger-full-access|disable[-_]sandbox)\b'), 'Instruction or option may disable normal safeguards.'),
