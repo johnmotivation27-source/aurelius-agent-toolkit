@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reject imported manifests containing impossible file/directory conflicts or paths excluded by snapshot.
+
 - Reject credential-like directory names before descending into them, and reject matching path components in imported manifests.
 - Fix `lint .` reporting a false skill-name mismatch when run inside a skill directory.
 - Preserve score-report precision for changes near the comparison tolerance.

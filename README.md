@@ -36,7 +36,7 @@ Optional: `python -m pip install .` installs a local `aurelius` command. The pac
 ## Real workflow
 
 1. Create a version in Git. Run `python -m aurelius lint path/to/skill --strict` and review findings.
-2. Run `python -m aurelius snapshot path/to/skill --out baseline.json`. Keep the manifest outside the skill directory. It records filenames, byte counts and content digests; Git preserves actual file contents.
+2. Run `python -m aurelius snapshot path/to/skill --out baseline.json`. Keep the manifest outside the skill directory. It records filenames, byte counts and content digests; Git preserves actual file contents. Imported manifests with file/directory conflicts or paths excluded by snapshot are rejected.
 3. Revise the skill, create `candidate.json`, and run `python -m aurelius diff baseline.json candidate.json`.
 4. Freeze evaluation cases and scoring rubrics. Hash case material and use the case digest in `suite.json`. Generate scores separately using a reviewer or a test harness chosen by you. Use the same rubric and conditions for both revisions; keep a held-out evaluation set.
 5. Record the suite digest, revision manifest ID and numeric scores. Run `compare`. Inspect failures and obtain human approval before promoting a revision.
