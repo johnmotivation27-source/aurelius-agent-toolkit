@@ -74,6 +74,28 @@ class SkillTests(unittest.TestCase):
         self.assertRaises(InputError,diff,a,b)
     def test_oversized_refused(self):
         (self.root/'large').write_bytes(b'x'*(1024*1024+1)); self.assertRaises(InputError,snapshot,self.root)
+    def test_manifest_file_cannot_also_be_directory(self):
+        a=snapshot(self.root); b=json.loads(json.dumps(a))
+        for path in ('notes', 'notes-1.txt', 'notes/child.txt'):
+            b['files'].append({'path':path,'size':1,'sha256':'a'*64})
+        b['files'].sort(key=lambda entry:entry['path'])
+        b['manifest_id']=manifest_id(b['files'])
+        self.assertRaises(InputError,diff,a,b)
+    def test_manifest_excluded_entries_refused(self):
+        a=snapshot(self.root)
+        for path in ('.git/config','docs/.git','__pycache__/data.txt','docs/cache.pyc','cache.pyo'):
+            with self.subTest(path=path):
+                b=json.loads(json.dumps(a))
+                b['files'].append({'path':path,'size':1,'sha256':'a'*64})
+                b['files'].sort(key=lambda entry:entry['path'])
+                b['manifest_id']=manifest_id(b['files'])
+                self.assertRaises(InputError,diff,a,b)
+    def test_manifest_similar_prefixes_are_valid(self):
+        (self.root/'notes').write_text('one')
+        (self.root/'notes-1').mkdir()
+        (self.root/'notes-1'/'child.txt').write_text('two')
+        a=snapshot(self.root)
+        self.assertEqual(diff(a,a)['changed'],[])
     def test_manifest_stable_and_diff(self):
         a=snapshot(self.root); self.assertEqual(a,snapshot(self.root)); self.file.write_text(GOOD+'Extra'); (self.root/'notes.txt').write_text('new'); b=snapshot(self.root); d=diff(a,b); self.assertEqual(d['changed'],['SKILL.md']); self.assertEqual(d['added'],['notes.txt']); self.assertEqual(d['removed'],[])
     def test_removed(self):
